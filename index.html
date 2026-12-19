@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#245c3a">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<title>CUYAREQUIPA | La Granja de mis Padres</title>
+<style>
+:root{--green:#245c3a;--green2:#eaf3ec;--ink:#17231b;--muted:#647268;--line:#dce5de;--bg:#f5f8f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:var(--green);color:white;padding:22px 16px 18px}header h1{margin:0;font-size:25px}header p{margin:5px 0 0;opacity:.9}
+main{max-width:900px;margin:auto;padding:14px}.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:22px;padding:10px 14px;color:var(--ink)}
+.tabs button.active{background:var(--green);color:white;border-color:var(--green)}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;margin:0 0 13px;box-shadow:0 2px 8px #17231b08}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.stat{background:var(--green2);border-radius:12px;padding:12px}.stat strong{display:block;font-size:24px;color:var(--green)}
+label{display:block;font-size:13px;color:var(--muted);margin:9px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8ce;border-radius:9px;background:white;font:inherit;color:var(--ink)}
+textarea{min-height:70px}button.primary{background:var(--green);color:white;border:0;border-radius:9px;padding:11px 15px;font:inherit;margin-top:12px}
+button.danger{background:#fff0ef;color:#a42b25;border:1px solid #f0c9c5;border-radius:8px;padding:7px 10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.small{color:var(--muted);font-size:12px}.empty{color:var(--muted);padding:12px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:520px){.row{grid-template-columns:1fr}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header><h1>CUYAREQUIPA</h1><p>La Granja de mis Padres · Control privado de la granja</p></header>
+<main>
+<nav class="tabs" aria-label="Secciones">
+<button class="active" data-tab="inicio">Inicio</button><button data-tab="animales">Animales</button><button data-tab="alfalfa">Alfalfares</button><button data-tab="movimientos">Movimientos</button><button data-tab="respaldo">Respaldo</button>
+</nav>
+<section id="inicio" class="panel active">
+<div class="card"><h2>Resumen de la granja</h2><div class="grid">
+<div class="stat"><strong id="totalAnimales">0</strong><span>Animales registrados</span></div>
+<div class="stat"><strong id="totalLotes">0</strong><span>Grupos o lotes</span></div>
+<div class="stat"><strong id="totalCortes">0</strong><span>Cortes de alfalfa</span></div>
+<div class="stat"><strong id="totalMov">0</strong><span>Movimientos</span></div>
+</div></div>
+<div class="card"><h2>Animales de la granja</h2><div id="resumenTipos" class="grid"></div></div>
+<div class="card"><h2>Recordatorio</h2><p>Registra cada nacimiento, compra, venta, muerte, cambio de corral y corte de alfalfa para mantener tus datos al día.</p><p class="small">Esta primera versión guarda la información en este navegador y en este dispositivo.</p></div>
+</section>
+<section id="animales" class="panel">
+<div class="card"><h2>Registrar animales</h2>
+<form id="animalForm">
+<label>Tipo de animal</label><select id="tipo" required>
+<option>Cuyes</option><option>Gallinas</option><option>Patos</option><option>Pavos</option><option>Chanchos</option><option>Cabras</option><option>Toros</option><option>Ovejas</option>
+</select>
+<div class="row"><div><label>Nombre del lote / corral / poza</label><input id="lote" placeholder="Ej. Poza 1, Corral A" required></div><div><label>Cantidad actual</label><input id="cantidad" type="number" min="0" step="1" required></div></div>
+<div class="row"><div><label>Fecha</label><input id="fechaAnimal" type="date" required></div><div><label>Detalle (opcional)</label><input id="detalleAnimal" placeholder="Edad, raza, observación"></div></div>
+<button class="primary">Guardar registro</button>
+</form></div>
+<div class="card"><h2>Registros de animales</h2><div id="listaAnimales" class="empty">Todavía no hay registros.</div></div>
+</section>
+<section id="alfalfa" class="panel">
+<div class="card"><h2>Control de alfalfares</h2>
+<form id="alfalfaForm">
+<div class="row"><div><label>Nombre del terreno / pata</label><input id="parcela" placeholder="Ej. Pata 1" required></div><div><label>Área (m²)</label><input id="area" type="number" min="0" step="0.1" placeholder="Ej. 231"></div></div>
+<div class="row"><div><label>Fecha de siembra</label><input id="siembra" type="date"></div><div><label>Último riego</label><input id="riego" type="date"></div></div>
+<label>Estado</label><select id="estado"><option>En crecimiento</option><option>Listo para corte</option><option>Recién cortado</option><option>En descanso</option></select>
+<label>Observaciones</label><textarea id="obsAlfalfa" placeholder="Riego, crecimiento, maleza, producción..."></textarea>
+<button class="primary">Guardar alfalfa</button>
+</form></div>
+<div class="card"><h2>Registrar corte</h2>
+<form id="corteForm"><label>Parcela</label><select id="parcelaCorte" required></select>
+<div class="row"><div><label>Fecha del corte</label><input id="fechaCorte" type="date" required></div><div><label>Producción (kg, opcional)</label><input id="kgCorte" type="number" min="0" step="0.1"></div></div>
+<label>Observación</label><input id="notaCorte" placeholder="Ej. Primer corte, calidad, destino">
+<button class="primary">Guardar corte</button></form></div>
+<div class="card"><h2>Mis parcelas</h2><div id="listaAlfalfa" class="empty">Todavía no hay parcelas.</div></div>
+<div class="card"><h2>Historial de cortes</h2><div id="listaCortes" class="empty">Todavía no hay cortes.</div></div>
+</section>
+<section id="movimientos" class="panel">
+<div class="card"><h2>Registrar movimiento</h2>
+<form id="movForm"><div class="row"><div><label>Tipo de movimiento</label><select id="movTipo"><option>Nacimiento</option><option>Compra</option><option>Venta</option><option>Mortalidad</option><option>Destete</option><option>Traslado</option><option>Alimentación</option><option>Gasto</option><option>Otro</option></select></div><div><label>Animal o concepto</label><select id="movAnimal"><option>Cuyes</option><option>Gallinas</option><option>Patos</option><option>Pavos</option><option>Chanchos</option><option>Cabras</option><option>Toros</option><option>Ovejas</option><option>Alfalfa</option><option>Concentrado</option><option>Otro</option></select></div></div>
+<div class="row"><div><label>Cantidad</label><input id="movCantidad" type="number" min="0" step="1" placeholder="Ej. 5"></div><div><label>Importe (S/, opcional)</label><input id="movImporte" type="number" min="0" step="0.01" placeholder="Ej. 150"></div></div>
+<label>Fecha</label><input id="movFecha" type="date" required><label>Detalle</label><input id="movDetalle" placeholder="Cliente, proveedor, motivo...">
+<button class="primary">Guardar movimiento</button></form></div>
+<div class="card"><h2>Historial de movimientos</h2><div id="listaMov" class="empty">Todavía no hay movimientos.</div></div>
+</section>
+<section id="respaldo" class="panel">
+<div class="card"><h2>Respaldo de información</h2><p>Descarga una copia de tus registros para guardarla en otro lugar. Si cambias de celular o borras los datos del navegador, podrías perder la información si no tienes respaldo.</p>
+<button class="primary" id="exportar">Descargar respaldo</button>
+<label>Restaurar un respaldo JSON</label><input type="file" id="importar" accept="application/json">
+<p class="small">No compartas este archivo con personas que no deban ver los datos de tu granja.</p></div>
+<div class="card"><h2>Acerca de esta versión</h2><p>CUYAREQUIPA es una herramienta privada para La Granja de mis Padres. Los datos se guardan localmente en este navegador; no se envían a internet ni se sincronizan automáticamente con otros dispositivos.</p></div>
+</section>
+<footer>CUYAREQUIPA · La Granja de mis Padres</footer>
+</main>
+<script>
+const KEY='cuyarequipa_granja_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"animales":[],"parcelas":[],"cortes":[],"movimientos":[]}');
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+['fechaAnimal','fechaCorte','movFecha'].forEach(id=>$(id).value=today);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function remove(arr,i){if(confirm('¿Eliminar este registro?')){arr.splice(i,1);save()}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+$('animalForm').onsubmit=e=>{e.preventDefault();db.animales.push({tipo:$('tipo').value,lote:$('lote').value,cantidad:+$('cantidad').value,fecha:$('fechaAnimal').value,detalle:$('detalleAnimal').value});e.target.reset();$('fechaAnimal').value=today;save()};
+$('alfalfaForm').onsubmit=e=>{e.preventDefault();db.parcelas.push({nombre:$('parcela').value,area:$('area').value,siembra:$('siembra').value,riego:$('riego').value,estado:$('estado').value,obs:$('obsAlfalfa').value});e.target.reset();save()};
+$('corteForm').onsubmit=e=>{e.preventDefault();db.cortes.push({parcela:$('parcelaCorte').value,fecha:$('fechaCorte').value,kg:$('kgCorte').value,nota:$('notaCorte').value});e.target.reset();$('fechaCorte').value=today;save()};
+$('movForm').onsubmit=e=>{e.preventDefault();db.movimientos.push({tipo:$('movTipo').value,animal:$('movAnimal').value,cantidad:$('movCantidad').value,importe:$('movImporte').value,fecha:$('movFecha').value,detalle:$('movDetalle').value});e.target.reset();$('movFecha').value=today;save()};
+$('exportar').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo-cuyarequipa.json';a.click();URL.revokeObjectURL(a.href)};
+$('importar').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x.animales||!x.parcelas||!x.cortes||!x.movimientos)throw Error();if(confirm('Esto reemplazará los registros actuales. ¿Continuar?')){db=x;save();alert('Respaldo restaurado.')}}catch{alert('El archivo no parece ser un respaldo válido de CUYAREQUIPA.')}e.target.value=''};
+function render(){
+$('totalAnimales').textContent=db.animales.reduce((s,x)=>s+x.cantidad,0);
+$('totalLotes').textContent=db.animales.length;
+$('totalCortes').textContent=db.cortes.length;
+$('totalMov').textContent=db.movimientos.length;
+const types=['Cuyes','Gallinas','Patos','Pavos','Chanchos','Cabras','Toros','Ovejas'];
+$('resumenTipos').innerHTML=types.map(t=>`<div class="stat"><strong>${db.animales.filter(x=>x.tipo===t).reduce((s,x)=>s+x.cantidad,0)}</strong><span>${t}</span></div>`).join('');
+$('listaAnimales').innerHTML=db.animales.length?db.animales.map((x,i)=>`<div class="item"><div><b>${esc(x.tipo)} · ${esc(x.lote)}</b><div>${x.cantidad} animales · ${esc(x.fecha)} ${x.detalle?'· '+esc(x.detalle):''}</div></div><button class="danger" onclick="remove(db.animales,${i})">Borrar</button></div>`).join(''):'<div class="empty">Todavía no hay registros.</div>';
+$('listaAlfalfa').innerHTML=db.parcelas.length?db.parcelas.map((x,i)=>`<div class="item"><div><b>${esc(x.nombre)}</b><div>${esc(x.area||'Área no indicada')} m² · ${esc(x.estado)} · Siembra: ${esc(x.siembra||'—')}</div><div class="small">${esc(x.obs||'')}</div></div><button class="danger" onclick="remove(db.parcelas,${i})">Borrar</button></div>`).join(''):'<div class="empty">Todavía no hay parcelas.</div>';
+$('parcelaCorte').innerHTML=db.parcelas.map(x=>`<option>${esc(x.nombre)}</option>`).join('');
+$('corteForm').querySelector('button').disabled=!db.parcelas.length;
+$('listaCortes').innerHTML=db.cortes.length?db.cortes.map((x,i)=>`<div class="item"><div><b>${esc(x.parcela)}</b><div>${esc(x.fecha)} · ${esc(x.kg||'—')} kg · ${esc(x.nota||'')}</div></div><button class="danger" onclick="remove(db.cortes,${i})">Borrar</button></div>`).join(''):'<div class="empty">Todavía no hay cortes.</div>';
+$('listaMov').innerHTML=db.movimientos.length?db.movimientos.map((x,i)=>`<div class="item"><div><b>${esc(x.tipo)} · ${esc(x.animal)}</b><div>${esc(x.fecha)} · Cantidad: ${esc(x.cantidad||'—')} · S/ ${esc(x.importe||'0')}</div><div class="small">${esc(x.detalle||'')}</div></div><button class="danger" onclick="remove(db.movimientos,${i})">Borrar</button></div>`).join(''):'<div class="empty">Todavía no hay movimientos.</div>';
+}
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
